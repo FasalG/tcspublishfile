@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage[a4paper,margin=1cm,bottom=6cm,landscape]{geometry}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{tabularray}
+\usepackage{luacode}
+\usepackage{luapackageloader}
+\usepackage{fontspec}
+\usepackage{xcolor}
+
+\begin{document}
+
+\begin{luacode*}
+    -- Get jobname value from command line argument
+    local jobname = arg[1]:split("=")[2]
+    json = require('json')
+    lfs = require('lfs')
+    -- local jsonPath = lfs.currentdir() .. "/attendancePaperWise".. ".json"
+    local jsonPath = lfs.currentdir() .. "\\Reports\\" .. jobname .. ".json"
+    print(jsonPath)
+
+    function readAll(file)
+        local f = assert(io.open(file, "rb"))
+        io.input(f)
+        local content = f:read("*all")
+        f:close()
+        return content
+    end
+
+    local contents = readAll(jsonPath)
+    local data = json.decode(contents)
+
+    tex.print("\\addtolength{\\headheight}{4cm}")
+    tex.print("\\fancypagestyle{myheaderfooter}{")
+    tex.print("\\fancyhead[L]{")
+    tex.print("\\begin{center}")
+    tex.print("\\vspace{20pt}")
+    tex.print("\\large ".. data.title .." \\\\")
+    tex.print("\\vspace{10pt}")
+    tex.print("\\underline{".. data.subTitle .."}\\\\")
+    tex.print("\\vspace{6pt}")
+    tex.print("\\end{center}")
+    tex.print("\\begin{multicols}{2}")
+    tex.print("\\begin{tblr}[label=none,")
+    tex.print("  entry=none]{")
+    tex.print("  colspec = {l l l},")
+    tex.print("  width = \\linewidth")
+    tex.print("} ")
+    tex.print("  Course & : & ".. data.courseName .." \\\\")
+    tex.print("  Paper   & :   & ".. data.paperName .."   \\\\")
+    tex.print("\\end{tblr}\\\\")
+
+    tex.print("\\end{multicols}")
+    tex.print("\\vspace{-20pt}")
+    tex.print("}")
+    tex.print("}")
+
+    tex.print("\\pagestyle{myheaderfooter} % Apply the page style")
+    tex.print("\\DefTblrTemplate{middlehead,lasthead}{default}{}")
+    tex.print("\\DefTblrTemplate{firstfoot,middlefoot}{default}{}")
+    tex.print("\\begin{longtblr}[label=none,")
+    tex.print("  entry=none,")
+    tex.print("  long]{")
+    -- tex.print("  hlines,  % Horizontal lines")
+    -- tex.print("  vlines, % Vertical lines")
+    -- tex.print("  colspec = {|c|c|c|},") --% Column specification
+    tex.print("  colspec = {|c|c|c|}, % Column specification")
+    tex.print("  rowhead = 2, % Header row")
+    tex.print("  hlines, % Horizontal lines")
+    tex.print("  vlines, % Vertical lines")
+    -- tex.print("  width = 35cm, % Maximum table width")
+    tex.print("} ")
+
+    for i, row in ipairs(data.tableData) do
+        tex.print(row)
+    end
+    tex.print("\\end{longtblr}")
+   tex.print("\\newpage")
+
+\end{luacode*}
+\end{document}
+

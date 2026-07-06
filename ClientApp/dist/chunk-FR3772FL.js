@@ -1,0 +1,1 @@
+function c(t){return t.filter(e=>!0)}function u(t){let r={};for(let e in t)r[e]=t[e];return r}function s(t,r,e){if(e){let n=t.find(o=>o[r]==e);return n?[n]:[]}else return t}export{c as a,u as b,s as c};

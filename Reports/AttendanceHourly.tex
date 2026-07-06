@@ -1,0 +1,83 @@
+\documentclass{article}
+\usepackage[a4paper,margin=1cm,bottom=6cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{tabularray}
+\usepackage{luacode}
+\usepackage{luapackageloader}
+\usepackage{fontspec}
+\begin{document}
+\begin{luacode*}
+    --Get jobname value from command line argument
+    local jobname = arg[1]:split("=")[2]
+    json = require('json')
+    lfs = require('lfs')
+    local jsonPath = lfs.currentdir() .. "\\Reports\\" .. jobname .. ".json"
+    print(jsonPath)
+
+    function readAll(file)
+        local f = assert(io.open(file, "rb"))
+        io.input(f)
+        local content = f:read("*all")
+        f:close()
+        return content
+    end
+
+    local contents = readAll(jsonPath)
+    local data = json.decode(contents)
+    print(contents)
+    tex.print("\\addtolength{\\headheight}{3cm}")
+    tex.print("\\fancypagestyle{myheaderfooter}{")
+    tex.print("\\renewcommand{\\headrulewidth}{0pt}")
+    tex.print("\\renewcommand{\\footrulewidth}{0pt}")
+    tex.print("\\fancyhead[H]{")
+    tex.print("\\vspace{6pt}")
+    tex.print("\\begin{center}")
+    tex.print("PROFORMA\\\\")
+    tex.print("\\vspace{6pt}")
+    tex.print("(FORWARDING OF APC )\\\\")
+    tex.print("\\vspace{8pt}")
+    tex.print(data.fromDate .. " - " .. data.toDate.."\\\\")
+    tex.print("\\vspace{6pt}")
+    tex.print("\\begin{tblr}[label=none,")
+    tex.print("  entry=none]{")
+    tex.print("  colspec = {l l l},")
+    tex.print("  width = \\linewidth")
+    tex.print("} ")
+    tex.print("  Name of College/Institution & : & ".. data.college .." \\\\")
+    tex.print("  Name of Course  & :   & ".. data.course .."   \\\\")
+    tex.print("  Name of Examination (Semester/ Year)  & :   & ".. data.semester .."   \\\\")
+    tex.print("\\end{tblr}")
+    tex.print("\\end{center}")
+    tex.print("\\vspace{-20pt}")
+    tex.print("}")
+    tex.print("\\fancyfoot[L]{")
+    tex.print("Place :\\\\")
+    tex.print("Date : \\\\")
+    tex.print("\\vspace{1cm}")
+    tex.print("} % clear all footer fields")
+    tex.print("}")
+    tex.print("\\pagestyle{myheaderfooter} % Apply the page style")
+    tex.print("\\DefTblrTemplate{middlehead,lasthead}{default}{}")
+    tex.print("\\DefTblrTemplate{firstfoot,middlefoot}{default}{}")
+    tex.print("\\begin{longtblr}[label=none,")
+    tex.print("  entry=none,")
+    tex.print("  long]{")
+    tex.print("  colspec = {clXcccl}, % Column specification")
+    tex.print("  rowhead = 1, % Header row")
+    tex.print("  rowspec ={c},")
+    tex.print("  row{1} = {6em,font=\\bfseries\\sffamily},")
+    tex.print("  hlines, % Horizontal lines")
+    tex.print("  vlines, % Vertical lines")
+    tex.print("  width = \\linewidth, % Table width")
+    tex.print("} ")
+    tex.print("  % Header row")
+    tex.print("{Sl.\\\\ No}.  & {Reg No}  & Name of Candidate & {Total No. of\\\\ Working Hours \\\\ Engaged/\\\\Semester} & {Attendance\\\\ secured by the \\\\candidate} & {Percentage \\\\of\\\\ attendance \\\\secured} & Remarks \\\\")
+    tex.print("  % Content rows")
+    for i, row in ipairs(data.tableData) do
+      tex.print(row)
+    end
+    tex.print("\\end{longtblr}")
+    tex.print("\\newpage")
+\end{luacode*}
+\end{document}

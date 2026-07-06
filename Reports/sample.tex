@@ -1,0 +1,38 @@
+
+\documentclass{article}
+\usepackage[a4paper,margin=1cm]{geometry}
+\usepackage{luacode}
+\usepackage{luapackageloader}
+% \usepackage{lua-json}
+\begin{document}
+\begin{luacode*}
+-- package.path = package.path .. ";" .. lfs.currentdir() .. "/?.lua"
+-- package.path = 'media/muhammednavas/0AA8D354A8D33D3F/Projects/OnlineTCSDeptPortal/OnlineTCSV4/?.lua';
+print(package.path)
+
+-- hello
+
+tex.print("Hello World!")
+
+local json = require("json")
+
+
+function readAll(file)
+        local f = assert(io.open(file, "rb"))
+        io.input(f)
+        local content = f:read("*all")
+        f:close()
+        return content
+    end
+
+    local contents = readAll("/media/muhammednavas/0AA8D354A8D33D3F/Projects/OnlineTCSDeptPortal/OnlineTCSV4/Reports/StudentList.json")
+    local data = json.decode(contents)
+    print(data[1].StudentName)
+    for i, row in ipairs(data) do
+            tex.print(row.RegisterNo .. " & " .. row.StudentName.. " & " .. row.ClassRollNo .. " & " .. row.Sex .. "\\\\")
+        end
+
+\end{luacode*}
+
+\end{document}
+

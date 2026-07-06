@@ -1,0 +1,80 @@
+\documentclass{article}
+\usepackage[a4paper,margin=1cm,bottom=6cm,landscape]{geometry}
+\usepackage{tabularray}
+\usepackage{fancyhdr}
+\usepackage{luacode}
+\usepackage{luapackageloader}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\definecolor{darkgreen}{RGB}{0, 100, 0}
+\begin{document}
+\begin{luacode*}
+
+
+    --Get jobname value from command line argument
+    local jobname = arg[1]:split("=")[2]
+    json = require('json')
+    lfs = require('lfs')
+    local jsonPath = lfs.currentdir() .. "\\Reports\\" .. jobname .. ".json"
+    print(jsonPath)
+
+    function readAll(file)
+        local f = assert(io.open(file, "rb"))
+        io.input(f)
+        local content = f:read("*all")
+        f:close()
+        return content
+    end
+
+    local contents = readAll(jsonPath)
+    local data = json.decode(contents)
+    -- print(contents)
+    tex.print("\\begin{longtblr}[label=none,")
+    tex.print("  entry=none,")
+    tex.print("  long]{")
+    tex.print("  colspec = {}, % Column specification")
+    tex.print("  rowhead = 2, % Header row")
+    tex.print("  hlines, % Horizontal lines")
+    tex.print("  vlines, % Vertical lines")
+    tex.print("  width = \\linewidth, % Table width")
+    tex.print("} ")
+    for i, row in ipairs(data.tableData) do
+      tex.print(row)
+    end
+    -- tex.print("\\SetCell[c=13]{c}{SULLAMUSSALAM SCIENCE COLLEGE AREACODE}\\\\")
+    -- tex.print("\\SetCell[c=13]{c}{COURSE OUTCOME ATTAINMET LEVEL CALCULATION}\\\\")
+    -- tex.print("\\SetCell[c=4]{c}{Department: Physics} &&&&\\SetCell[c=9]{c}{Course Code:F Course Name:T}  \\\\")
+    -- tex.print("\\SetCell[r=3]{c}{Sl No} & \\SetCell[r=3]{c}{Reg No} & \\SetCell[r=3]{c}{Name of the Student} & & \\SetCell[c=3]{c}{CO total} & & &  \\SetCell[c=3]{c}{CO\\%} & & & \\SetCell[c=3]{c}{CO attaindment level} \\\\ &&& CO &CO1 &CO2 &CO3 &\\SetCell[r=2]{c} {CO1}&\\SetCell[r=2]{c}{CO2}&\\SetCell[r=2]{c}{CO3}&\\SetCell[r=2]{c}{CO1}&\\SetCell[r=2]{c}{CO2}&\\SetCell[r=2]{c}{CO3} \\\\ &&& {Total Marks} &20 &10 & 17& \\\\")
+    -- tex.print("1 & 232434 &\\SetCell[c=2]{c} Abilash &   &1.5 &1 & 3 & 1 & 9 & 7.5 & 1 & 0 & 0 \\\\")
+    -- tex.print("2 & 435636 &\\SetCell[c=2]{c} Hareesh &   &3.5 &4 & 3 & 4 & 4 & 7.5 & 1 & 0 & 1 \\\\")
+    tex.print("\\end{longtblr}")
+
+
+\end{luacode*}
+
+
+% \begin{longtblr}[label=none, entry=none,long]
+%   {
+%   colspec = {}, % Column specification
+%   rowhead = 2, % Header row
+%   hlines, % Horizontal lines
+%   vlines, % Vertical lines % Table width
+%   }
+%   \SetCell[c=13]{c}{SULLAMUSSALAM SCIENCE COLLEGE AREACODE}\\
+%   \SetCell[c=13]{c}{COURSE OUTCOME ATTAINMET LEVEL CALCULATION}\\
+%   \SetCell[c=4]{c}{Department: Physics} &&&&\SetCell[c=9]{c}{Course Code:F Course Name:T}&&&&& \\
+%   \SetCell[r=3]{c}{Sl No} & \SetCell[r=3]{c}{Reg No} & \SetCell[r=3]{c}{Name of the Student} &  & \SetCell[c=3]{c}{CO total} & &   & \SetCell[c=3]{c}{CO\%} && & \SetCell[c=3]{c}{CO Attainment} \\
+%   &&& CO &CO1 &CO2 &CO3 &\SetCell[r=2]{c} {CO1}&\SetCell[r=2]{c}{CO2}&\SetCell[r=2]{c}{CO3} &\SetCell[r=2]{c} {CO1}&\SetCell[r=2]{c}{CO2}&\SetCell[r=2]{c}{CO3}\\
+
+%    &&& {Total Marks} &20 &10 &1 \\
+
+%   1 & 232434 &\SetCell[c=2]{c} Abilash &   &1.5 &1 & 3 & 1 & 9 & 7.5 & 1 & 0 & 1 \\
+%   2 & 435636 &\SetCell[c=2]{c} Hareesh &   &3.5 &4 & 3 & 4 & 4 & 7.5 & 1 & 0 & 1\\
+
+
+%   \end{longtblr}
+
+\end{document}
+
+
+

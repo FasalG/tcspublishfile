@@ -1,0 +1,120 @@
+\documentclass{article}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{luacode}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{lipsum}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage[normalem]{ulem}
+\usepackage{luapackageloader}
+\usepackage{array}
+\usepackage{rotating}
+\useunder{\uline}{\ul}{}
+\usetikzlibrary{calc}
+\usetikzlibrary{decorations.pathmorphing}
+\definecolor{mycolor}{RGB}{200, 50, 100} % define custom color
+\AddToShipoutPictureBG{\ifnum\value{page}<3% <- change this if you want more
+    % or less pages to have a frame
+    \begin{tikzpicture}[overlay,remember picture]
+      \draw [line width=3pt]
+      ($ (current page.north west) + (1.5cm,-1.5cm) $)
+      rectangle
+      ($ (current page.south east) + (-1.5cm,1.5cm) $);
+    \end{tikzpicture}%
+  \fi}
+
+\begin{document}
+\begin{flushleft}
+  \color{mycolor}{\textbf {\fontsize{24}{1}\selectfont Course Diary}} \\
+  \vspace{0.5cm}
+  \color{mycolor}{\textbf {\fontsize{24}{1}\selectfont 2022 - 2023}} \\
+  \rule{5cm}{1pt}\\
+\end{flushleft}
+% \lipsum[1-10]
+
+\newpage
+\begin{center}
+  \underline{\huge Basic Information}
+\end{center}
+\setlength{\extrarowheight}{25pt}
+\begin{table}[htbp]
+  \fontsize{16}{12}\selectfont
+  \begin{tabularx}{\textwidth}{|X|l|l|l|l||l|l|l|}
+    \hline
+    Name of Faculty                 & \multicolumn{7}{l|}{Abdul Rahoof K A}                                                                                                                                                                                   \\ \hline
+    \multirow{2}{*}{Designation}    & \multicolumn{4}{l|}{\multirow{2}{*}{Assistant Professor}} & \multicolumn{2}{l|}{Permanent}   &                                                                                                                          \\ \cline{6-8}
+                                    & \multicolumn{4}{l|}{}                                     & \multicolumn{2}{l|}{On contract} &                                                                                                                          \\ \hline
+    Department                      & \multicolumn{7}{l|}{Physics}                                                                                                                                                                                            \\ \hline
+    Programme                       & \multicolumn{7}{l|}{Bsc. Physics}                                                                                                                                                                                       \\ \hline
+    Semester                        & \multicolumn{7}{l|}{6}                                                                                                                                                                                                  \\ \hline
+    Course Name                     & \multicolumn{7}{l|}{Thermodynamics}                                                                                                                                                                                     \\ \hline
+    Course Code                     & \multicolumn{7}{l|}{PHY6B10}                                                                                                                                                                                            \\ \hline
+    Academic Year                   & \multicolumn{7}{l|}{2022 - 23}                                                                                                                                                                                          \\ \hline
+    \multirow{2}{*}{Total Students} & \multicolumn{1}{l|}{OBC}                                  & \multicolumn{1}{l|}{SC}          & \multicolumn{1}{l|}{ST} & \multicolumn{1}{l|}{General} & \multicolumn{1}{l|}{Mgmt} & \multicolumn{1}{l|}{Others} & Total \\ \cline{2-8}
+                                    & \multicolumn{1}{l|}{10}                                   & \multicolumn{1}{l|}{4}           & \multicolumn{1}{l|}{0}  & \multicolumn{1}{l|}{17}      & \multicolumn{1}{l|}{10}   & \multicolumn{1}{l|}{0}      & 41    \\ \hline
+  \end{tabularx}
+\end{table}
+ehllo
+
+\begin{luacode*}
+  package.path = "/usr/local/share/lua/5.2/?.lua"
+  print(package.path)
+  -- io = require('io')
+  json = require('json')
+  lfs = require('lfs')
+  local jsonPath = lfs.currentdir() .. "/Reports/StudentList.json"
+  print(jsonPath)
+
+  function readAll(file)
+    local f = assert(io.open(file,"rb"))
+    io.input(f)
+    local content = f:read("*all") f:close()
+    return content 
+  end
+
+  local contents = readAll(jsonPath)
+  local data = json.decode(contents)
+  print(contents)
+  print(data)
+  for i, row in ipairs(data) do
+ print(row.StudentName .. ' & ' .. row.RegisterNo .. ' & ' .. row.ClassRollNo  )
+end
+  -- print(json.encode("[{"name": "Abdul Rahoof K A"}]"))
+
+  -- -- function to create a row of the table
+  -- function createTableRow(rowData)
+  -- tex.print(table.concat(rowData, " & ") .. " \\\\ \\hline")
+  -- end
+
+  -- -- start the table
+  -- tex.print("\\begin{tabularx}{           \\textwidth}{|X|*{7}{>{\\centering\\arraybackslash}X|}}")
+  --   tex.print(" \\hline")
+
+  --   -- name of faculty
+  --   createTableRow({"Name of Faculty", "", "", "", "", "", "", "Abdul Rahoof K A"})
+
+  --   -- designation
+  --   createTableRow({"Designation", "Assistant Professor", "", "", "Permanent", "", "On contract", ""})
+
+  --   -- department
+  --   createTableRow({"Department", "", "", "", "", "", "", "Physics"})
+
+  --   -- total students
+  --   local totalStudents = data.totalStudents
+  --   local rowHeader = {"Total Students", "OBC", "SC", "ST", "General", "Mgmt", "Others", "Total"}
+  --   local rowData = {}
+  --   for i = 1, #rowHeader do
+  --   table.insert(rowData, totalStudents[rowHeader[i]])
+  --   end
+  --   createTableRow(rowHeader)
+  --   createTableRow(rowData)
+
+  --   -- end the table
+  --   tex.print("\\end{tabularx}")
+
+\end{luacode*}
+
+\end{document}

@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage{lastpage}
+\usepackage[a4paper,margin=1cm,bottom=3cm]{geometry}
+\usepackage{luacode}
+\usepackage{luapackageloader}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tabularray}
+\begin{document}
+
+\newcommand{\currentDate}{}
+
+\fancypagestyle{myfooter}{
+  \fancyhf{}
+  \fancyfoot[L]{\currentDate}
+  \fancyfoot[R]{Page \thepage \hspace{1pt}}
+  \rfoot{Page \thepage\ of \pageref{LastPage}} % Page number in the right footer
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{1pt}
+
+    % \fancyfoot[R]{Page \thepage \hspace{1pt} of \pageref{\LastPage}}
+}
+\pagestyle{myfooter}
+
+\begin{luacode*}
+
+  local jobname = arg[1]:split("=")[2]
+      json = require('json')
+      lfs = require('lfs')
+      local jsonPath = lfs.currentdir() .. "\\Reports\\" .. jobname .. ".json"
+      print(jsonPath)
+
+      function readAll(file)
+          local f = assert(io.open(file, "rb"))
+          io.input(f)
+          local content = f:read("*all")
+          f:close()
+          return content
+      end
+      local contents = readAll(jsonPath)
+      local data = json.decode(contents)
+
+      print(contents)
+
+    function collegeDetails(info)
+
+    tex.print("\\setlength{\\columnsep}{-370pt}")
+      tex.print("\\begin{multicols}{2}")
+      tex.print("\\begin{tblr}[label=none,")
+      tex.print("  entry=none]{")
+      tex.print("  width = \\linewidth")
+      tex.print("} ")
+
+    tex.print("\\includegraphics[width=2.2cm, height=2.2cm]{./".. info.InstitutionEmblem .."}\\\\")
+    tex.print("\\end{tblr}\\\\")
+    tex.print("\\begin{tblr}[label=none,")
+    tex.print("  entry=none]{")
+    tex.print("  width = \\linewidth")
+    tex.print("} ")
+    tex.print("\\textbf {" .. info.InstitutionName .. "} \\\\")
+    tex.print("\\textbf {Programme: "..info.program.." }\\\\")
+
+    tex.print("\\textbf {Semester: "..info.class.." }")
+    tex.print("\\end{tblr}")
+    tex.print("\\end{multicols}")
+    -- tex.print("\\vspace{-18pt} \\centering \\textbf {\\textcolor{blue}{Student List(" ..info.subTitle..")}} \\\\")
+    tex.print("\\vspace{-18pt} \\centering {\\fontsize{12}{14}\\selectfont\\bfseries\\textcolor{blue}{Student List(" ..info.subTitle..")}} \\\\")
+
+
+    -- tex.print("\\vspace{2pt}")
+    tex.print(" \\vspace{02pt} \\hrule")
+    -- tex.print("\\vspace{2pt}")
+    tex.print("\\renewcommand{\\currentDate}{" .. info.currentDate .. "}")
+    end
+    function createTableFromJSON(jsonstr)
+        local headers = {"Register No.","Student Name",  "Class Roll No.", "Sex"}
+        tex.print("\\vspace{-07pt} \\begin{longtblr}[")
+
+        tex.print("]{")
+
+        tex.print("colspec = {|XlXX|}, width = 1\\linewidth,")
+        tex.print("rowhead = 1,")
+        tex.print("row{odd} = {gray9}, row{even} = {white},")
+        tex.print("row{1} = {gray9},")
+        tex.print("}")
+
+        tex.print("\\hline")
+        tex.print(headers[1] .. " & " .. headers[2] .. " & " .. headers[3] .. " & " .. headers[4] .. "\\\\")
+        tex.print("\\endhead")
+        for i, row in ipairs(jsonstr) do
+            tex.print(row.RegisterNo .. " & " .. row.StudentName.. " & " .. row.ClassRollNo .. " & " .. row.Sex .. "\\\\")
+        end
+        tex.print("\\hline")
+        tex.print("\\end{longtblr}")
+
+    end
+    collegeDetails(data.collegeDetails)
+    createTableFromJSON(data.students)
+
+
+\end{luacode*}
+
+\end{document}

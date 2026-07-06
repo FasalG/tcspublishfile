@@ -1,0 +1,377 @@
+\documentclass{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{luapackageloader}
+\usepackage{pdflscape}
+\usepackage{luacode}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[normalem]{ulem}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{tabularray}
+\usepackage{enumitem}
+\usepackage{makecell}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+
+\DefTblrTemplate{caption}{default}{}
+\DefTblrTemplate{capcont}{default}{}    % Removes a caption on subsequent pages
+\DefTblrTemplate{contfoot}{default}{}
+\NewTblrTheme{MyTheme}{
+  \DefTblrTemplate{foot}{MyTmp}{
+    \vspace{0.5cm}
+    Prepared By: \hfill Checked By: \hfill Approved By: \hfill Date: \hspace{2cm}
+    \vspace{0.5cm}
+  }
+  \SetTblrTemplate{foot}{MyTmp}
+}
+\useunder{\uline}{\ul}{}
+\usetikzlibrary{calc}
+\usetikzlibrary{decorations.pathmorphing}
+\definecolor{mycolor}{RGB}{33, 31, 116} % define custom color
+\AddToShipoutPictureBG{
+  % \ifnum\value{page}<10% <- change this if you want more
+    % or less pages to have a frame
+    \begin{tikzpicture}[overlay,remember picture]
+      \draw [line width=3pt]
+      ($ (current page.north west) + (1.2cm,-1.2cm) $)
+      rectangle
+      ($ (current page.south east) + (-1.2cm,1.2cm) $);
+    \end{tikzpicture}
+    % \fi
+}
+
+\begin{document}
+
+\begin{luacode*}
+
+
+    --Get jobname value from command line argument
+    local jobname = arg[1]:split("=")[2]
+    json = require('json')
+    lfs = require('lfs')
+    local jsonPath = lfs.currentdir() .. "\\Reports\\" .. jobname .. ".json"
+
+    function readAll(file)
+        local f = assert(io.open(file, "rb"))
+        io.input(f)
+        local content = f:read("*all")
+        f:close()
+        return content
+    end
+    local contents = readAll(jsonPath)
+    local data = json.decode(contents)
+
+
+
+  function collegeDetails(college)
+
+
+  tex.sprint("\\begin{flushleft}")
+  tex.sprint("\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont{" .. college.title.."}}} \\\\")
+tex.sprint("\\vspace{0.5cm}")
+tex.sprint("\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont {" .. college.subTitle.." }}} \\\\")
+tex.sprint("\\rule{5cm}{1pt}\\\\")
+tex.sprint("\\end{flushleft}")
+tex.sprint("\\begin{center} \\vspace{5.5cm}")
+tex.sprint("\\includegraphics[width=0.3\\textwidth]{./".. college.InstitutionEmblem .."}")
+tex.sprint("% \\vspace{1.5cm}")
+tex.sprint("\\end{center}")
+
+
+
+  tex.sprint("\\begin{center}")
+  tex.sprint("\\vspace{7cm}")
+  tex.sprint("\\hrule")
+  tex.sprint("\\vspace{0.5cm}")
+  tex.sprint("\\color{mycolor}{\\textbf{\\fontsize{20}{1}\\selectfont {" .. college.InstitutionName .. "}}} \\\\")
+  tex.sprint("\\vspace{0.2cm}")
+  tex.sprint("\\color{mycolor}{\\fontsize{16}{1}\\selectfont {".. college.address .."}} \\\\")
+  tex.sprint("\\vspace{0.2cm}")
+  tex.sprint("\\color{mycolor}{\\fontsize{16}{1}\\selectfont {".. college.address2 .."} } \\\\")
+
+
+  -- tex.sprint("\\includegraphics[width=0.3\\textwidth]{" .. "./Photo/Qpbank/QPBank_131.jpg" .. "}")
+  tex.sprint("\\vspace{0.5cm}")
+  tex.sprint("\\hrule")
+  tex.sprint("\\end{center}")
+    end
+
+    function basicInfoTable(basicInfo)
+        local count = #basicInfo.CategoryStrengths
+        local designationColumn = count > 3 and (count - 1) or count
+        local designationTypeColumn = count > 3 and 2 or 1
+        local clineColumn = count > 3 and ((count - 1) + 2) or (count + 2)
+
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Basic Information}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\setlength{\\extrarowheight}{25pt}")
+        tex.sprint("\\begin{table}[htbp]")
+        tex.sprint("\\fontsize{13}{12}\\selectfont")
+        tex.sprint("\\begin{tabularx}{\\textwidth}{|l|l|l|l|l||" .. string.rep("X|", count) .. "l|}")
+        tex.sprint("\\hline")
+        tex.sprint("Name of Faculty                 & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.StaffName .. "} \\\\ \\hline")
+        tex.sprint("Designation                     & \\multicolumn{" .. (designationColumn) .. "}{l|}{\\multirow{2}{*}{" .. basicInfo.Designation .. "}} & \\multicolumn{".. designationTypeColumn .."}{l|}{Permanent}  \\\\ \\cline{" .. (clineColumn) .. "-" .. (count > 3 and (clineColumn + 1) or clineColumn) .. "}")              --
+        tex.sprint("                                & \\multicolumn{" .. (designationColumn) .. "}{l|}{}  & \\multicolumn{".. designationTypeColumn .."}{l|}{On contract} \\\\ \\hline")
+        tex.sprint("Department                      & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.Department .. "} \\\\ \\hline")
+        tex.sprint("Programme                       & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.Programme .. "} \\\\ \\hline")
+        tex.sprint("Semester                        & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.ShortName .. "} \\\\ \\hline")
+        tex.sprint("Course Name                     & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.CourseName .. "} \\\\ \\hline")
+        tex.sprint("Course Code                     & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.CourseCode .. "} \\\\ \\hline")
+        tex.sprint("Academic Year                   & \\multicolumn{" .. (count + 1) .. "}{l|}{" .. basicInfo.AcademicYear .. "} \\\\ \\hline")
+        local category = ""
+        local strength = ""
+        local strengthcount = 0
+        for i, value in ipairs(basicInfo.CategoryStrengths) do
+            category = category .. " & \\multicolumn{1}{X|}{" .. string.sub(value.Category, 1, 3) .. "}"
+            strength = strength .. " & \\multicolumn{1}{X|}{" .. value.Strength .. "}"
+            strengthcount = strengthcount + value.Strength
+        end
+        category = category .. " & Total \\\\ \\cline{2-" .. (count + 2) .. "}"
+        strength = strength .. " & " .. strengthcount .. "  \\\\ \\hline"
+        tex.sprint("\\multirow{2}{*}{Student Category}" .. category)
+        tex.sprint(strength)
+        tex.sprint("\\end{tabularx}")
+        tex.sprint("\\end{table}")
+    end
+
+    function courseCoverageTable(courseCoverage)
+        local count = #courseCoverage
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Course Coverage}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("]{")
+        tex.sprint("colspec = {|c |Q[l] |Q[l] |X[4] |X |X |}, width = 1\\linewidth,")
+        tex.sprint("rowhead = 1,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        tex.sprint("\\textbf{Sl} & \\textbf{Date} & \\textbf{Hour} & \\textbf{Topic} & \\textbf{Mode of Instruction} & \\textbf{Sig.HOD} \\\\")
+        tex.sprint("\\hline")
+        for key, value in pairs(courseCoverage) do
+          tex.sprint(key .." & " .. value.Date .. " & " .. value.Hour .. " & " .. value.Description .. " & " .. value.ModeofInstruction .. " & " .. " " .. " \\\\")
+          tex.sprint("\\hline")
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+
+    function courseOutcome(co)
+        local count = #co
+        if(co == nil or count == 0 ) then
+          return
+        end
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Course Outcome}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\begin{enumerate}[label=\\textbf{CO\\arabic*}]")
+        for key, value in pairs(co) do
+          tex.sprint("\\item ".. " : " .. value.Description)
+        end
+        tex.sprint("\\end{enumerate}")
+    end
+
+    function programmeOutcome(po)
+        local count = #po
+        if(po == nil or count == 0 ) then
+          return
+        end
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Programme Outcome}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\begin{enumerate}[label=\\textbf{PO\\arabic*}]")
+        for key, value in pairs(po) do
+          tex.sprint("\\item ".. " : " .. value.Description)
+        end
+        tex.sprint("\\end{enumerate}")
+
+    end
+
+    function timetableTable(timetable)
+        local rowcount = #timetable
+        local colcount = #timetable[1]
+
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Course Schedule}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\setlength{\\extrarowheight}{25pt}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("]{")
+        tex.sprint("colspec = {|c"..string.rep("|Q[c]", colcount).."|}, width = 1\\linewidth,")
+        tex.sprint("rowhead = 1,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        for key, value in pairs(timetable) do
+          local temp = ""
+          for key1, value1 in pairs(value) do
+            temp = temp .. " & " .. value1
+          end
+          print(string.sub(temp, 3) .. " \\\\")
+          tex.sprint(string.sub(temp,3) .. " \\\\")
+          tex.sprint("\\hline")
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+
+    function copotable(copo)
+        local rowcount = #copo
+        local colcount = #copo[1]
+
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont CO-PO Mapping}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\setlength{\\extrarowheight}{25pt}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("]{")
+        tex.sprint("colspec = {|c"..string.rep("|Q[c]", colcount).."|}, width = 1\\linewidth")
+        tex.sprint("rowhead = 1,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        for key, value in pairs(copo) do
+          local temp = ""
+          for key1, value1 in pairs(value) do
+            temp = temp .. " & " .. value1
+          end
+          tex.sprint(string.sub(temp,3) .. " \\\\")
+          tex.sprint("\\hline")
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+
+    function unitTable(units,basicInfo)
+        local rowcount = #units
+        local colcount = #units[1]
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Course Plan}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\\\")
+        tex.sprint("Programme :" .. basicInfo.Programme .. " \\hfill Semester : ".. basicInfo.ShortName .. " \\\\")
+        tex.sprint("Year :" .. basicInfo.AcademicYear)
+        tex.sprint("\\setlength{\\extrarowheight}{30pt}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("]{")
+        tex.sprint("colspec = {| Q[m,4em] |Q[m,4em] |X[10] |X |}, width = 1\\linewidth,")
+        tex.sprint("rowhead = 1,")
+        tex.sprint("stretch=0,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        for key, value in pairs(units) do
+          if(key == 1) then
+            tex.sprint("\\thead{Modules \\\\ (As per \\\\ syllabus)} & \\thead{Period \\\\ (From–To)} & \\thead{Contents} & \\thead{Remarks} \\\\")
+            tex.sprint("\\hline")
+          else
+          tex.sprint(value[1] .." & " .. "\\rotatebox[origin=b]{90}{\\makecell{"..value[2].."}}".." & " .. value[3] .." &  ".." \\\\")
+          tex.sprint("\\hline")
+          end
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+
+    function studentAttendanceTable(attendance)
+        local rowcount = #attendance
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Students Attendance Register}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("]{")
+        tex.sprint("colspec = {|c|c|X[1,l]|Q[c,1cm]|Q[c,1cm]|Q[c,1cm]|}, width = 1\\linewidth,")
+        tex.sprint("rowhead = 1,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        tex.sprint("\\textbf{\\makecell{Roll.\\\\No}} & \\textbf{Reg.No} & \\textbf{Name of Student} & \\textbf{No.of classes Taken} & \\textbf{No.of classes Attended} & \\textbf{Percent} \\\\")
+        tex.sprint("\\hline")
+        for key, value in pairs(attendance) do
+          tex.sprint(value.ClassRollNo .. " & " .. value.UniversityRegisterNo .. " & " .. value.StudentName .. " & " .. value.TotalHour .. " & " .. value.Attendance .." & " .. value.Percentage .." \\\\")
+          tex.sprint("\\hline")
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+
+    function internalMark(marks)
+        local rowcount = #marks
+        local colcount = #marks[1]
+
+        tex.sprint("\\newpage")
+        tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont Consolidated Report}}}")
+        tex.sprint("\\end{center}")
+        tex.sprint("\\begin{longtblr}[")
+        tex.sprint("theme = MyTheme,")
+        tex.sprint("]{")
+        tex.sprint("colspec = {|c|X[1,l]"..string.rep("|Q[c,1cm]", colcount-1).."|}, width = 1\\linewidth,")
+        tex.sprint("rowhead = 1, rowfoot = 1,")
+        tex.sprint("row{odd} = {gray9}, row{even} = {white},")
+        tex.sprint("row{1} = {gray9},")
+        tex.sprint("}")
+        tex.sprint("\\hline")
+        for key, value in pairs(marks) do
+          local temp = ""
+          for key1, value1 in pairs(value) do
+            if(key == 1) then
+              if(key1 > 2) then
+                temp = temp .. " & \\rotatebox[origin=b]{90}{\\makecell{"..value1.."}}"
+                else
+                temp = temp .. " & \\textbf{" .. value1 .. "}"
+                end
+            else
+              temp = temp .. " & " .. value1
+            end
+          end
+          print(string.sub(temp, 3) .. " \\\\")
+          tex.sprint(string.sub(temp,3) .. " \\\\")
+          tex.sprint("\\hline")
+        end
+        tex.sprint("\\end{longtblr}")
+    end
+    collegeDetails(data.collegeDetails)
+    basicInfoTable(data.basicInfo)
+    timetableTable(data.timetable)
+    programmeOutcome(data.po)
+    courseOutcome(data.co)
+    studentAttendanceTable(data.attendance)
+    courseCoverageTable(data.courseCoverage)
+    -- internalMark(data.consolidated)
+    copotable(data.copotable)
+    unitTable(data.unitTable,data.basicInfo)
+
+
+    tex.print("\\begin{landscape}")
+      tex.sprint("\\begin{center}")
+        tex.sprint("\\underline{\\color{mycolor}{\\textbf {\\fontsize{24}{1}\\selectfont CO-PO Mapping}}}")
+        tex.sprint("\\end{center}")
+tex.print("\\begin{longtblr}[label=none,")
+tex.print("  entry=none,")
+tex.print("  long]{")
+tex.print("  colspec = {}, % Column specification")
+tex.print("  rowhead = 2, % Header row")
+tex.print("  hlines, % Horizontal lines")
+tex.print("  vlines, % Vertical lines")
+tex.print("  width = \\linewidth, % Table width")
+tex.print("} ")
+for i, row in ipairs(data.tableData) do
+  tex.print(row)
+end
+tex.print("\\end{longtblr}")
+tex.print("\\end{landscape}")
+
+
+\end{luacode*}
+
+\end{document}
