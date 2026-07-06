@@ -1,0 +1,49 @@
+name: Deploy to IIS (fasalone + fasaltwo)
+
+# Runs automatically on every push to main. Also runnable by hand
+# from the Actions tab (workflow_dispatch).
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    # Uses the self-hosted runner installed on the MESHI machine.
+    runs-on: self-hosted
+
+    steps:
+      # Pull the latest published files (this repo = C:\publish\tcs) onto the runner.
+      - name: Checkout published files
+        uses: actions/checkout@v4
+
+      # --- Tenant 1: fasalone -> D:\IIS Sites\SiteOne ---
+      # Stop the app pool (releases locked DLLs), copy everything EXCEPT the
+      # per-tenant files, then start the pool again.
+      #   /XF appsettings.json  -> keep each site's own DB connection
+      #   /XD Photo .git .github -> keep uploaded photos; never deploy git files
+      - name: Deploy -> fasalone
+        shell: powershell
+        run: |
+          Import-Module WebAdministration
+          Stop-WebAppPool -Name 'fasalone'
+          Start-Sleep -Seconds 3
+          robocopy "${{ github.workspace }}" "D:\IIS Sites\SiteOne" /E `
+                   /XF appsettings.json /XD Photo .git .github /R:2 /W:2
+          $c = $LASTEXITCODE
+          Start-WebAppPool -Name 'fasalone'
+          # robocopy: 0-7 = success, 8+ = real failure.
+          if ($c -ge 8) { Write-Error "robocopy failed ($c)"; exit 1 } else { exit 0 }
+
+      # --- Tenant 2: fasaltwo -> D:\IIS Sites\SiteTwo ---
+      - name: Deploy -> fasaltwo
+        shell: powershell
+        run: |
+          Import-Module WebAdministration
+          Stop-WebAppPool -Name 'fasaltwo'
+          Start-Sleep -Seconds 3
+          robocopy "${{ github.workspace }}" "D:\IIS Sites\SiteTwo" /E `
+                   /XF appsettings.json /XD Photo .git .github /R:2 /W:2
+          $c = $LASTEXITCODE
+          Start-WebAppPool -Name 'fasaltwo'
+          if ($c -ge 8) { Write-Error "robocopy failed ($c)"; exit 1 } else { exit 0 }
